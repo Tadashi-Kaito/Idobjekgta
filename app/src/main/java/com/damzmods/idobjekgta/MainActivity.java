@@ -212,7 +212,9 @@ public class MainActivity extends Activity {
 
         categorySpinner = new Spinner(this);
         categoryItems = new ArrayList<>(categories);
-        Collections.sort(categoryItems);\n        categoryItems.remove("Semua kategori");\n        categoryItems.add(0, "Semua kategori");
+        Collections.sort(categoryItems);
+        categoryItems.remove("Semua kategori");
+        categoryItems.add(0, "Semua kategori");
         ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<String>(
                 this, android.R.layout.simple_spinner_item, categoryItems);
         spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
