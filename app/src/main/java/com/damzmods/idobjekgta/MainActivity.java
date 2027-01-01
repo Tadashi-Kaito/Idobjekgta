@@ -1,4 +1,4 @@
-package com.damzmods.idobjekgta;
+package com.damzmods.damzidobjeksa;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -169,7 +169,7 @@ public class MainActivity extends Activity {
 
         LinearLayout titleBlock = new LinearLayout(this);
         titleBlock.setOrientation(LinearLayout.VERTICAL);
-        TextView title = label("DAMZ OBJECT ID", 20, TEXT, true);
+        TextView title = label("DAMZ ID OBJEK SA", 20, TEXT, true);
         TextView subtitle = label("Katalog objek GTA San Andreas • SA-MP", 11, MUTED, false);
         titleBlock.addView(title);
         titleBlock.addView(subtitle);
@@ -212,7 +212,7 @@ public class MainActivity extends Activity {
 
         categorySpinner = new Spinner(this);
         categoryItems = new ArrayList<>(categories);
-        Collections.sort(categoryItems);
+        Collections.sort(categoryItems);\n        categoryItems.remove("Semua kategori");\n        categoryItems.add(0, "Semua kategori");
         ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<String>(
                 this, android.R.layout.simple_spinner_item, categoryItems);
         spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
