@@ -1,0 +1,66 @@
+name: Build Damz Object ID APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install catalog tools
+        run: python -m pip install --upgrade requests beautifulsoup4 pillow
+
+      - name: Fetch complete model list and offline previews
+        run: python scripts/build_catalog.py
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Build Android APK
+        run: gradle --no-daemon :app:assembleDebug --stacktrace
+
+      - name: Show catalog and APK details
+        run: |
+          cat app/src/main/assets/catalog_meta.json
+          ls -lh app/build/outputs/apk/debug/app-debug.apk
+          {
+            echo "## Damz Object ID build"
+            echo ""
+            echo 'Catalog metadata:'
+            cat app/src/main/assets/catalog_meta.json
+            echo ""
+            echo "APK size:"
+            du -h app/build/outputs/apk/debug/app-debug.apk
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Damz-Object-ID-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
