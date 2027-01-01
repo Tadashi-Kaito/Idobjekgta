@@ -34,6 +34,17 @@ def clean_name(text):
     text = re.sub(r"\s+", " ", text or "").strip()
     return text.strip(" ·|\t\r\n")
 
+def is_lod_model(name, card_text="", alt_text="", title_text=""):
+    """
+    Detect explicit LOD markers in the model name or its source card metadata.
+    Handles common forms such as tree_lod, tree-LOD, treeLOD, and standalone LOD.
+    """
+    combined = " ".join((name or "", card_text or "", alt_text or "", title_text or ""))
+    return bool(
+        re.search(r"(?:^|[\s_-])lod(?:$|[\s_-])", combined, re.I)
+        or re.search(r"lod$", (name or "").strip(), re.I)
+    )
+
 def scrape_page(url):
     response = requests.get(url, headers=HEADERS, timeout=35)
     response.raise_for_status()
@@ -86,10 +97,13 @@ def scrape_page(url):
         if not name:
             name = "model_" + str(model_id)
 
+        alt_text = clean_name(img.get("alt", ""))
+        title_text = clean_name(img.get("title", ""))
         entries.append({
             "id": model_id,
             "name": name,
             "category": category or "Lainnya",
+            "lod": is_lod_model(name, chosen_text, alt_text, title_text),
             "image_url": urljoin("https://gtamidori.com", src.split()[0]),
         })
 
@@ -201,6 +215,7 @@ def make_atlases(entries):
         "gtaSaCount": sum(1 for x in catalog if not x["samp"]),
         "realPreviewCount": real_previews,
         "placeholderCount": len(catalog) - real_previews,
+        "lodCount": sum(1 for x in catalog if x["lod"]),
         "source": "https://gtamidori.com/objects",
     }
     with (ASSET_DIR / "catalog_meta.json").open("w", encoding="utf-8") as f:
